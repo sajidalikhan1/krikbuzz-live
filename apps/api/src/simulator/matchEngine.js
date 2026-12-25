@@ -6,6 +6,9 @@ import {
   calculateDelivery,
 } from "../services/scoreService.js";
 
+import { publishBall } from "../websocket/broadcast.js";
+
+
 export async function createDemoMatch() {
   let match = await Match.findOne({ matchId: "demo" });
 
@@ -243,7 +246,18 @@ export async function recordDelivery(matchId, deliveryInput) {
       savedBall = createdBall;
     });
 
+    // return savedBall;
+
+    // above line replaced 
+    const ballData = savedBall.toObject
+        ? savedBall.toObject()
+        : savedBall;
+
+    publishBall(ballData);
+
     return savedBall;
+
+
   } finally {
     await session.endSession();
   }
